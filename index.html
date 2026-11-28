@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TribalVault</title>
+  <meta name="description" content="A visual map of the Vault: the secure store at the base, the layers that can be rebuilt, how an ontology makes answers complete rather than only similar, and the path from a personal vault to a company one.">
+  <style>
+    :root {
+      --bg: #f3eee6;
+      --bg-wash: #ece4d6;
+      --ink: #1c1710;
+      --ink-2: #4a4338;
+      --ink-3: #7a7368;
+      --paper: #fffcf7;
+      --line: #e4d9c8;
+      --line-strong: #c9bba6;
+      --c0: #3558c8;
+      --c1: #e07a16;
+      --c2: #0e8f8c;
+      --other: #8b8478;
+      --neg: #c0392b;
+      --core: #1c1710;
+      --callout: #efe6d8;
+      --band-0: #8ec5ff;
+      --band-1: #4c7cf0;
+      --band-2: #e07a16;
+      --band-3: #b91c5c;
+      --shadow: 0 1px 2px rgba(28, 23, 16, 0.06);
+      --radius: 16px;
+      --radius-sm: 6px;
+      --header-h: 56px;
+      --font-sans: "Segoe UI", "Avenir Next", Avenir, "Century Gothic", ui-sans-serif, system-ui, sans-serif;
+      --font-display: "Palatino Linotype", Palatino, "Iowan Old Style", "Times New Roman", Georgia, serif;
+      --font-mono: "Cascadia Code", "Segoe UI Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #12151c;
+      --bg-wash: #1a1f2a;
+      --ink: #f3eee6;
+      --ink-2: #c9c1b4;
+      --ink-3: #8f887c;
+      --paper: #1b212c;
+      --line: #2c3340;
+      --line-strong: #4a5260;
+      --c0: #7aa2ff;
+      --c1: #ffb454;
+      --c2: #3dd6c6;
+      --other: #8b93a0;
+      --neg: #ff6b6b;
+      --core: #f3eee6;
+      --callout: #232a38;
+      --band-0: #7dc4ff;
+      --band-1: #4c8dff;
+      --band-2: #ffb454;
+      --band-3: #ff4d8d;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 8px 12px;
+      z-index: 20;
+    }
+    .skip:focus { left: 8px; top: 8px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: var(--header-h);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-size: 18px;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+    .theme-toggle {
+      font: inherit;
+      font-size: 13px;
+      color: var(--ink-2);
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .theme-toggle:hover { border-color: var(--c0); color: var(--ink); }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 6vw, 64px);
+      font-weight: 600;
+      line-height: 1.1;
+      margin: 0 0 16px;
+      letter-spacing: -0.02em;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--c0), var(--c2) 50%, var(--c1));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .summary {
+      font-size: 18px;
+      color: var(--ink-2);
+      max-width: 70ch;
+      margin: 0;
+    }
+
+    .toc {
+      margin: 36px 0 8px;
+      padding: 16px 0 0;
+      border-top: 1px solid var(--line);
+    }
+    .toc-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 10px;
+    }
+    .toc-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .toc-list a {
+      display: inline-block;
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 13px;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+    }
+    .toc-list a:hover { border-color: var(--c0); color: var(--ink); }
+    .toc-list a.active {
+      background: var(--c0);
+      border-color: var(--c0);
+      color: #fff;
+    }
+    [data-theme="dark"] .toc-list a.active { color: #12151c; }
+
+    section.block {
+      margin-top: 64px;
+      scroll-margin-top: calc(var(--header-h) + 16px);
+    }
+    section.block > h2 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      margin: 0 0 16px;
+      letter-spacing: -0.02em;
+    }
+    section.sub {
+      margin-top: 28px;
+    }
+    section.sub > h3 {
+      font-size: 18px;
+      font-weight: 650;
+      margin: 0 0 12px;
+    }
+    p { margin: 0 0 14px; color: var(--ink-2); }
+    p:last-child { margin-bottom: 0; }
+    .caption {
+      font-size: 13px;
+      color: var(--ink-3);
+      margin: -8px 0 16px;
+    }
+
+    .quote {
+      margin: 0 0 20px;
+      padding: 8px 0 8px 20px;
+      border-left: 3px solid var(--c1);
+    }
+    .quote p {
+      font-family: var(--font-display);
+      font-size: 26px;
+      line-height: 1.35;
+      color: var(--ink);
+      margin: 0 0 10px;
+    }
+    .quote cite {
+      font-style: normal;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 900px) {
+      .grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid.cols-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .grid.cols-2, .grid.cols-4 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    .callout {
+      background: var(--callout);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin: 20px 0;
+      color: var(--ink-2);
+    }
+
+    .label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .heading3 {
+      font-size: 16px;
+      font-weight: 650;
+      color: var(--ink);
+      margin: 2px 0 4px;
+    }
+    .subtext { font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+    .body2 { font-size: 14px; color: var(--ink-2); }
+
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+    .row-wrap { display: flex; flex-wrap: wrap; gap: 20px; }
+    .later-item {
+      flex: 1 1 220px;
+      min-width: 0;
+      border-left: 3px dashed var(--other);
+      padding-left: 12px;
+    }
+    .day-item {
+      flex: 1 1 220px;
+      min-width: 0;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .swatch {
+      width: 8px;
+      align-self: stretch;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+    .rule {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .rule hr {
+      flex: 1 1 80px;
+      height: 1px;
+      border: 0;
+      background: var(--line-strong);
+      margin: 0;
+    }
+    .core { display: flex; gap: 16px; align-items: flex-start; }
+    .core-bar {
+      width: 12px;
+      align-self: stretch;
+      min-height: 80px;
+      border-radius: var(--radius-sm);
+      background: var(--core);
+      flex-shrink: 0;
+    }
+    .core h3 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      margin: 0 0 8px;
+    }
+    .core-points { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+
+    .hits { display: flex; flex-direction: column; gap: 12px; }
+    .hit { display: flex; flex-direction: column; gap: 4px; }
+    .hit-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .hit-title { font-size: 14px; color: var(--ink); }
+    .hit-score { font-size: 12px; color: var(--ink-3); }
+    .bar {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-sm);
+      background: var(--line);
+      overflow: hidden;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      border-radius: var(--radius-sm);
+    }
+    .missing {
+      border-left: 3px dashed var(--neg);
+      padding-left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .walk { display: flex; flex-direction: column; gap: 16px; }
+    .walk-item { display: flex; gap: 12px; align-items: flex-start; }
+    .color-band {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .timeline { display: flex; flex-direction: column; }
+    .tl-row { display: flex; gap: 16px; align-items: stretch; }
+    .tl-axis {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 28px;
+      flex-shrink: 0;
+    }
+    .tl-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    .tl-dot.later {
+      background: transparent;
+      border: 2px dashed var(--other);
+      box-sizing: border-box;
+    }
+    .tl-line {
+      width: 2px;
+      flex: 1;
+      margin-top: 6px;
+      min-height: 16px;
+      opacity: 0.35;
+    }
+    .tl-line.muted { background: var(--line); opacity: 1; }
+    .tl-body { min-width: 0; padding-bottom: 24px; }
+    .tl-row:last-child .tl-body { padding-bottom: 0; }
+
+    .diagram-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 8px 0 16px;
+      padding-bottom: 4px;
+    }
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+    }
+    .diagram-wrap.svg-tall svg { min-width: 520px; }
+    .node-hover:hover .node-bg { filter: brightness(1.08); }
+
+    .footnote {
+      margin-top: 64px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-3);
+      font-size: 14px;
+    }
+
+    .back-top {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 10;
+    }
+    .back-top.visible { opacity: 1; pointer-events: auto; }
+
+    @media print {
+      .topbar, .theme-toggle, .back-top, .skip { display: none !important; }
+      body { background: #fff; color: #111; }
+      .page { padding: 0; max-width: none; }
+      .card, .callout { break-inside: avoid; }
+      .diagram-wrap svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">TribalVault</div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme">Dark mode</button>
+    </div>
+  </div>
+  <div class="page">
+    <header class="hero">
+      <h1><span>TribalVault</span></h1>
+      <p class="summary">A visual map of the Vault: the secure store at the base, the layers that can be rebuilt, how an ontology makes answers complete rather than only similar, and the path from a personal vault to a company one.</p>
+    </header>
+
+    <nav class="toc" aria-label="On this page">
+      <div class="toc-label">On this page</div>
+      <ul class="toc-list">
+        <li><a href="#north-star">North star</a></li>
+        <li><a href="#layer-stack">The layer stack</a></li>
+        <li><a href="#data-flow">How data moves</a></li>
+        <li><a href="#ontology">Ontology</a></li>
+        <li><a href="#access">Access and sensitivity</a></li>
+        <li><a href="#classification">Classification loop</a></li>
+        <li><a href="#curator">The off-hours curator</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <section class="block" id="north-star">
+        <h2>North star</h2>
+        <blockquote class="quote">
+          <p>Mitigate communication and collaboration frictions as much as technologically possible.</p>
+          <cite>TribalVault</cite>
+        </blockquote>
+        <p>Typical frictions include scattered knowledge, lost context between meetings, repeated questions, and slow onboarding. Participation is voluntary. The first aim is a vault that is useful to one person and the agents they work with.</p>
+        <div class="grid cols-2">
+          <section class="card">
+            <h3>The Vault, now</h3>
+            <p>The secure knowledge store: layered storage, access enforced in the store itself, an off-hours curator, and an API, CLI and MCP server. People may use only this layer and hook up their own tools.</p>
+          </section>
+          <section class="card">
+            <h3>Operational layer, later</h3>
+            <p>A meeting bot, a colleague-facing assistant, and live meeting help. This layer will be named separately. It is out of scope for the first build.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="block" id="layer-stack">
+        <h2>The layer stack</h2>
+        <div class="stack">
+          <div class="label">Swappable · rebuilt from the system of record</div>
+          <div class="label">Later</div>
+          <div class="row-wrap">
+            <div class="later-item">
+              <div class="heading3">Dedicated graph store</div>
+              <div class="subtext">Optional, if the Postgres object and link tables are no longer enough</div>
+            </div>
+            <div class="later-item">
+              <div class="heading3">Summaries</div>
+              <div class="subtext">Curator output, also later</div>
+            </div>
+          </div>
+          <div class="label">Day one for the pilot</div>
+          <div class="row-wrap">
+            <div class="day-item">
+              <div class="swatch" style="background: var(--c0)"></div>
+              <div>
+                <div class="heading3">Keyword search</div>
+                <div class="subtext">Names, ticket IDs, and exact phrases</div>
+              </div>
+            </div>
+            <div class="day-item">
+              <div class="swatch" style="background: var(--c1)"></div>
+              <div>
+                <div class="heading3">Vector search</div>
+                <div class="subtext">Search by meaning. pgvector or Chroma; neither decides who sees what</div>
+              </div>
+            </div>
+            <div class="day-item">
+              <div class="swatch" style="background: var(--c2)"></div>
+              <div>
+                <div class="heading3">SQL entity layer</div>
+                <div class="subtext">Ontology objects and links: people, projects, decisions, and the rest, in Postgres tables</div>
+              </div>
+            </div>
+          </div>
+          <div class="rule">
+            <hr><div class="label" style="color: var(--ink-2); letter-spacing: 0.06em;">Non-negotiable core</div><hr>
+          </div>
+          <div class="core">
+            <div class="core-bar"></div>
+            <div>
+              <h3>System of record</h3>
+              <p>An encrypted, append-only archive, and the single source of truth. Original files are kept, not only extracted text, plus their envelope. The ontology schema is versioned here, like the taxonomy.</p>
+              <div class="core-points">
+                <div class="body2">Append-only and immutable: an edit is a new version, never an overwrite</div>
+                <div class="body2">Git-like versioning: each version is a complete snapshot; only changed chunks are stored</div>
+                <div class="body2">Chunk, then compress, then encrypt</div>
+                <div class="body2">One key per sensitivity tier, and crypto-shredding for deletion</div>
+                <div class="body2">Access lists and their history live in the archive too</div>
+                <div class="body2">Open formats, content-addressed blobs, and tamper-evident hash chains</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callout">The system of record is the only layer that cannot be rebuilt. If a search index, a vector store, or a classifier is wrong or outgrown, it is replaced and refilled from the archive. The ontology schema stays in that archive; the objects and links can be rebuilt.</div>
+        <p>Human answers to gap questions are new source material and go into the archive. Tags, summaries, extracted objects, and other AI interpretations stay derived and can be rebuilt.</p>
+      </section>
+
+      <section class="block" id="data-flow">
+        <h2>How data moves</h2>
+        <section class="sub">
+          <h3>Write path</h3>
+          <div class="diagram-wrap" role="img" aria-label="Write path: Sources to Ingestion envelope to System of record, then Classification and Derived layers. Tags flow from Classification to Derived layers. A Rebuild path goes from the System of record to Derived layers.">
+            <svg viewBox="0 0 1180 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Avenir Next, system-ui, sans-serif">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                  <path d="M 0 1.2 L 10 5 L 0 8.8 Z" fill="currentColor"/>
+                </marker>
+              </defs>
+              <g fill="none" stroke="currentColor" stroke-width="1.6" color="var(--ink-3)" marker-end="url(#arrow)">
+                <path d="M 210 64 H 248"/>
+                <path d="M 450 64 H 488"/>
+                <path d="M 690 64 H 728"/>
+                <path d="M 930 64 H 968"/>
+              </g>
+              <path d="M 585 118 C 585 190, 1065 190, 1065 118" fill="none" stroke="var(--c0)" stroke-width="1.6" marker-end="url(#arrow)" opacity="0.85"/>
+              <text x="825" y="208" text-anchor="middle" fill="var(--c0)" font-size="12" font-weight="650">Rebuild</text>
+              <text x="949" y="52" text-anchor="middle" fill="var(--ink-3)" font-size="11">Tags</text>
+
+              <!-- Sources -->
+              <rect x="10" y="16" width="200" height="96" rx="16" fill="var(--paper)" stroke="var(--other)" stroke-width="1.5"/>
+              <text x="110" y="56" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Sources</text>
+              <text x="110" y="78" text-anchor="middle" fill="var(--ink-2)" font-size="12">Files, transcripts, notes</text>
+
+              <!-- Envelope -->
+              <rect x="250" y="16" width="200" height="96" rx="16" fill="var(--paper)" stroke="var(--c0)" stroke-width="2"/>
+              <rect x="250" y="16" width="8" height="96" rx="2" fill="var(--c0)"/>
+              <text x="350" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Ingestion envelope</text>
+              <text x="350" y="70" text-anchor="middle" fill="var(--ink-2)" font-size="11">Identity, content, people,</text>
+              <text x="350" y="86" text-anchor="middle" fill="var(--ink-2)" font-size="11">time, access, lifecycle, provenance</text>
+
+              <!-- SoR -->
+              <rect x="490" y="16" width="200" height="96" rx="16" fill="var(--paper)" stroke="var(--c0)" stroke-width="2"/>
+              <rect x="490" y="16" width="8" height="96" rx="2" fill="var(--c0)"/>
+              <text x="590" y="52" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">System of record</text>
+              <text x="590" y="74" text-anchor="middle" fill="var(--ink-2)" font-size="12">Encrypted, append-only archive</text>
+
+              <!-- Classification -->
+              <rect x="730" y="16" width="200" height="96" rx="16" fill="var(--paper)" stroke="var(--c1)" stroke-width="2"/>
+              <rect x="730" y="16" width="8" height="96" rx="2" fill="var(--c1)"/>
+              <text x="830" y="52" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Classification</text>
+              <text x="830" y="72" text-anchor="middle" fill="var(--ink-2)" font-size="11">Tags along project, problem,</text>
+              <text x="830" y="88" text-anchor="middle" fill="var(--ink-2)" font-size="11">concern</text>
+
+              <!-- Derived -->
+              <rect x="970" y="16" width="200" height="96" rx="16" fill="var(--paper)" stroke="var(--c2)" stroke-width="2"/>
+              <rect x="970" y="16" width="8" height="96" rx="2" fill="var(--c2)"/>
+              <text x="1070" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Derived layers</text>
+              <text x="1070" y="70" text-anchor="middle" fill="var(--ink-2)" font-size="11">Keyword, vector, and ontology</text>
+              <text x="1070" y="86" text-anchor="middle" fill="var(--ink-2)" font-size="11">objects and links</text>
+            </svg>
+          </div>
+        </section>
+
+        <section class="sub">
+          <h3>Read path</h3>
+          <div class="diagram-wrap" role="img" aria-label="Read path: Vault store to Access contract to API, CLI, MCP, then to People and to AI agents.">
+            <svg viewBox="0 0 1100 280" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Avenir Next, system-ui, sans-serif">
+              <defs>
+                <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                  <path d="M 0 1.2 L 10 5 L 0 8.8 Z" fill="currentColor"/>
+                </marker>
+              </defs>
+              <g fill="none" stroke="currentColor" stroke-width="1.6" color="var(--ink-3)" marker-end="url(#arrow2)">
+                <path d="M 210 130 H 248"/>
+                <path d="M 450 130 H 488"/>
+                <path d="M 690 130 C 740 130, 740 54, 798 54"/>
+                <path d="M 690 130 C 740 130, 740 206, 798 206"/>
+              </g>
+
+              <rect x="10" y="82" width="200" height="96" rx="16" fill="var(--paper)" stroke="var(--c0)" stroke-width="2"/>
+              <rect x="10" y="82" width="8" height="96" rx="2" fill="var(--c0)"/>
+              <text x="110" y="120" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Vault store</text>
+              <text x="110" y="142" text-anchor="middle" fill="var(--ink-2)" font-size="12">Archive and derived layers</text>
+
+              <rect x="250" y="82" width="200" height="96" rx="16" fill="var(--paper)" stroke="var(--c1)" stroke-width="2"/>
+              <rect x="250" y="82" width="8" height="96" rx="2" fill="var(--c1)"/>
+              <text x="350" y="120" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Access contract</text>
+              <text x="350" y="142" text-anchor="middle" fill="var(--ink-2)" font-size="12">Allow, deny, or redact</text>
+
+              <rect x="490" y="82" width="200" height="96" rx="16" fill="var(--paper)" stroke="var(--c2)" stroke-width="2"/>
+              <rect x="490" y="82" width="8" height="96" rx="2" fill="var(--c2)"/>
+              <text x="590" y="120" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">API, CLI, MCP</text>
+              <text x="590" y="142" text-anchor="middle" fill="var(--ink-2)" font-size="12">The only way in</text>
+
+              <!-- people -->
+              <rect x="800" y="10" width="200" height="88" rx="28" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.5"/>
+              <circle cx="836" cy="40" r="9" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+              <path d="M 822 80 C 822 64, 850 64, 850 80" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+              <text x="916" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">People</text>
+              <text x="916" y="70" text-anchor="middle" fill="var(--ink-2)" font-size="12">Opt-in users</text>
+
+              <!-- agents -->
+              <rect x="800" y="162" width="200" height="88" rx="28" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.5"/>
+              <circle cx="836" cy="192" r="9" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+              <path d="M 822 232 C 822 216, 850 216, 850 232" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+              <text x="916" y="200" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">AI agents</text>
+              <text x="916" y="222" text-anchor="middle" fill="var(--ink-2)" font-size="12">Bound to an owner</text>
+            </svg>
+          </div>
+          <p>The classifier and the curator are also clients of the access contract. Models, tools, interfaces, and agents never query storage directly. A graph walk goes through the same contract, including for links.</p>
+        </section>
+      </section>
+      <section class="block" id="ontology">
+        <h2>Ontology</h2>
+        <p>Similarity search returns the chunks that look most like the question, and cannot promise it found everything. An ontology makes completeness possible: incoming material is resolved into typed objects with typed links, and a question becomes a walk along those links. Vector and keyword search still find entry points and handle fuzzy questions. Answers cite the source documents.</p>
+        <section class="sub">
+          <h3>An example walk</h3>
+          <div class="diagram-wrap" role="img" aria-label="Example ontology walk: Client Northwind to Project Renewal to Decision Extend the contract, which is decided in the 12 Nov review, owned by Priya, and mentions proposal.pdf.">
+            <svg viewBox="0 0 1120 320" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Avenir Next, system-ui, sans-serif">
+              <defs>
+                <marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                  <path d="M 0 1.2 L 10 5 L 0 8.8 Z" fill="currentColor"/>
+                </marker>
+              </defs>
+              <g fill="none" stroke="currentColor" stroke-width="1.6" color="var(--ink-3)" marker-end="url(#arrow3)">
+                <path d="M 210 150 H 248"/>
+                <path d="M 450 150 H 488"/>
+                <path d="M 690 150 C 740 150, 740 48, 798 48"/>
+                <path d="M 690 150 H 798"/>
+                <path d="M 690 150 C 740 150, 740 252, 798 252"/>
+              </g>
+              <text x="705" y="78" text-anchor="middle" fill="var(--ink-3)" font-size="11">decided_in</text>
+              <text x="744" y="140" text-anchor="middle" fill="var(--ink-3)" font-size="11">owned_by</text>
+              <text x="705" y="222" text-anchor="middle" fill="var(--ink-3)" font-size="11">mentions</text>
+
+              <rect x="10" y="102" width="200" height="96" rx="16" fill="var(--paper)" stroke="var(--c0)" stroke-width="2"/>
+              <rect x="10" y="102" width="8" height="96" rx="2" fill="var(--c0)"/>
+              <text x="110" y="140" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Client</text>
+              <text x="110" y="162" text-anchor="middle" fill="var(--ink-2)" font-size="12">Northwind</text>
+
+              <rect x="250" y="102" width="200" height="96" rx="16" fill="var(--paper)" stroke="var(--c1)" stroke-width="2"/>
+              <rect x="250" y="102" width="8" height="96" rx="2" fill="var(--c1)"/>
+              <text x="350" y="140" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Project</text>
+              <text x="350" y="162" text-anchor="middle" fill="var(--ink-2)" font-size="12">Renewal</text>
+
+              <rect x="490" y="102" width="200" height="96" rx="16" fill="var(--paper)" stroke="var(--c2)" stroke-width="2"/>
+              <rect x="490" y="102" width="8" height="96" rx="2" fill="var(--c2)"/>
+              <text x="590" y="140" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Decision</text>
+              <text x="590" y="162" text-anchor="middle" fill="var(--ink-2)" font-size="12">Extend the contract</text>
+
+              <rect x="800" y="8" width="200" height="80" rx="16" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.5"/>
+              <text x="900" y="40" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Meeting</text>
+              <text x="900" y="62" text-anchor="middle" fill="var(--ink-2)" font-size="12">12 Nov review</text>
+
+              <rect x="800" y="110" width="200" height="80" rx="28" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.5"/>
+              <circle cx="836" cy="136" r="8" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+              <path d="M 823 172 C 823 156, 849 156, 849 172" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+              <text x="916" y="142" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Person</text>
+              <text x="916" y="164" text-anchor="middle" fill="var(--ink-2)" font-size="12">Priya</text>
+
+              <rect x="800" y="212" width="200" height="80" rx="16" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.5"/>
+              <text x="900" y="244" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Document</text>
+              <text x="900" y="266" text-anchor="middle" fill="var(--ink-2)" font-size="12" font-family="ui-monospace, Segoe UI Mono, Menlo, Consolas, monospace">proposal.pdf</text>
+            </svg>
+          </div>
+          <p>A Decision is made in a Meeting, is owned by a Person, affects a Project, and cites source documents. The types shown here are an illustration, not the starting set.</p>
+        </section>
+
+        <section class="sub">
+          <h3>The same question, two retrievals</h3>
+          <div class="grid cols-2">
+            <section class="card">
+              <h3>Similarity top-k</h3>
+              <div class="hits">
+                <div class="subtext" style="font-style: italic;">“What did we decide about Client Northwind?”</div>
+                <div class="hit">
+                  <div class="hit-top"><div class="hit-title">1. Northwind renewal timeline</div><div class="hit-score">0.82</div></div>
+                  <div class="bar"><span style="width:82%; background: var(--c0)"></span></div>
+                  <div class="label">Related, not a decision</div>
+                </div>
+                <div class="hit">
+                  <div class="hit-top"><div class="hit-title">2. Email: contract extension?</div><div class="hit-score">0.79</div></div>
+                  <div class="bar"><span style="width:79%; background: var(--c0)"></span></div>
+                  <div class="label">A thread, not the decision</div>
+                </div>
+                <div class="hit">
+                  <div class="hit-top"><div class="hit-title">3. Northwind invoice process</div><div class="hit-score">0.74</div></div>
+                  <div class="bar"><span style="width:74%; background: var(--other)"></span></div>
+                  <div class="label">Similar words, different topic</div>
+                </div>
+                <div class="hit">
+                  <div class="hit-top"><div class="hit-title">4. Client onboarding checklist</div><div class="hit-score">0.71</div></div>
+                  <div class="bar"><span style="width:71%; background: var(--other)"></span></div>
+                  <div class="label">Weak match</div>
+                </div>
+                <div class="hit">
+                  <div class="hit-top"><div class="hit-title">5. Q3 vendor review notes</div><div class="hit-score">0.68</div></div>
+                  <div class="bar"><span style="width:68%; background: var(--other)"></span></div>
+                  <div class="label">Another client</div>
+                </div>
+                <div class="missing">
+                  <div class="hit-title">Not in the top five</div>
+                  <div class="subtext">12 Nov review: decided to extend the contract</div>
+                </div>
+              </div>
+              <p style="margin-top:16px">The 12 Nov decision never made the top five, even though it is the answer.</p>
+            </section>
+            <section class="card">
+              <h3>Link traversal</h3>
+              <div class="walk">
+                <div class="subtext" style="font-style: italic;">“What did we decide about Client Northwind?”</div>
+                <div class="walk-item">
+                  <div class="swatch" style="background: var(--c0)"></div>
+                  <div>
+                    <div class="label">Client</div>
+                    <div class="heading3">Northwind</div>
+                  </div>
+                </div>
+                <div class="walk-item">
+                  <div class="swatch" style="background: var(--c1)"></div>
+                  <div>
+                    <div class="label">Project · for this client</div>
+                    <div class="heading3">Renewal</div>
+                  </div>
+                </div>
+                <div class="walk-item">
+                  <div class="swatch" style="background: var(--c2)"></div>
+                  <div>
+                    <div class="label">Decision · affects Renewal</div>
+                    <div class="heading3">Extend the contract</div>
+                    <div class="subtext">decided_in 12 Nov review · owned_by Priya · mentions proposal.pdf</div>
+                  </div>
+                </div>
+                <div class="walk-item">
+                  <div class="swatch" style="background: var(--c2)"></div>
+                  <div>
+                    <div class="label">Decision · affects Renewal</div>
+                    <div class="heading3">Hold the price for 12 months</div>
+                    <div class="subtext">decided_in 3 Oct review · owned_by Priya · mentions term-sheet.pdf</div>
+                  </div>
+                </div>
+              </div>
+              <p style="margin-top:16px">Start at the client, follow every allowed link, and cite the sources. That is the complete set the asker may see.</p>
+            </section>
+          </div>
+        </section>
+        <p>The schema is a versioned contract in the system of record, like the taxonomy. The objects and links are a derived layer, prototyped as Postgres tables. Classification's dimensions become part of this vocabulary. Access lists apply to objects and to links, because a link can leak on its own.</p>
+      </section>
+      <section class="block" id="access">
+        <h2>Access and sensitivity</h2>
+        <p>The store itself enforces access, so a leaked key or a buggy query cannot read the plain contents. An agent never sees more than its owner, and the owner can narrow that further. The same lists apply to ontology objects and to links. That a client is tied to a confidential project is already something that can leak.</p>
+        <div class="grid cols-4">
+          <section class="card">
+            <h3>Public</h3>
+            <div class="color-band" style="background: var(--band-0)"></div>
+            <p>Fine to share outside the company, such as published documents.</p>
+          </section>
+          <section class="card">
+            <h3>Internal</h3>
+            <div class="color-band" style="background: var(--band-1)"></div>
+            <p>Anyone in the company. Most items land here by default.</p>
+          </section>
+          <section class="card">
+            <h3>Confidential</h3>
+            <div class="color-band" style="background: var(--band-2)"></div>
+            <p>Only the people or teams named on the item.</p>
+          </section>
+          <section class="card">
+            <h3>Restricted</h3>
+            <div class="color-band" style="background: var(--band-3)"></div>
+            <p>Leadership-marked, with its own keys. Never used in recaps, cross-links, or curator inferences unless that space allows it.</p>
+          </section>
+        </div>
+        <div class="grid cols-3">
+          <section class="card">
+            <h3>Source permissions</h3>
+            <p>Every item keeps the access list from where it came. A level is inherited from the source where possible.</p>
+          </section>
+          <section class="card">
+            <h3>Raise, do not silently lower</h3>
+            <p>The system may raise a level automatically. Only an owner or an admin can lower one.</p>
+          </section>
+          <section class="card">
+            <h3>Answers stay in bounds</h3>
+            <p>A private answer uses only what the asker can see. In a group, it uses only what everyone present is allowed to see.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="block" id="classification">
+        <h2>Classification loop</h2>
+        <p>Classification is a swappable triage service: content and a taxonomy go in, labels and a confidence come out. Tags are derived and can be rerun. Category names carry a sensitivity level of their own. The dimensions, such as problem, concern, project and team, become part of the ontology.</p>
+        <div class="diagram-wrap svg-tall" role="img" aria-label="Classification loop: an incoming item goes to the classifier. High confidence items are auto-tagged. Otherwise they go to unsorted, the curator proposes a new category or ontology type, an owner or admin approves it, and the taxonomy and ontology schema is versioned in the system of record. Tags can be rerun from that schema.">
+          <svg viewBox="0 0 720 980" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Avenir Next, system-ui, sans-serif">
+            <defs>
+              <marker id="arrow4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 1.2 L 10 5 L 0 8.8 Z" fill="currentColor"/>
+              </marker>
+            </defs>
+            <!-- vertical spine -->
+            <g fill="none" stroke="currentColor" stroke-width="1.6" color="var(--ink-3)" marker-end="url(#arrow4)">
+              <path d="M 250 88 V 118"/>
+              <path d="M 250 230 V 268"/>
+              <path d="M 298 320 H 418"/>
+              <path d="M 250 372 V 428"/>
+              <path d="M 250 524 V 558"/>
+              <path d="M 250 654 V 688"/>
+              <path d="M 250 784 V 818"/>
+            </g>
+            <!-- dashed return -->
+            <path d="M 90 868 C 20 868, 20 174, 150 174" fill="none" stroke="var(--c0)" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow4)"/>
+            <text x="28" y="530" fill="var(--c0)" font-size="12" font-weight="650" transform="rotate(-90 28 530)">Rerun tags</text>
+            <text x="360" y="312" text-anchor="middle" fill="var(--ink-3)" font-size="12">Yes</text>
+            <text x="272" y="410" fill="var(--ink-3)" font-size="12">No, or no fit</text>
+
+            <!-- Incoming -->
+            <rect x="140" y="10" width="220" height="78" rx="22" fill="var(--paper)" stroke="var(--other)" stroke-width="1.5"/>
+            <text x="250" y="55" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Incoming item</text>
+
+            <!-- Classifier -->
+            <rect x="120" y="118" width="260" height="112" rx="16" fill="var(--paper)" stroke="var(--c0)" stroke-width="2"/>
+            <rect x="120" y="118" width="8" height="112" rx="2" fill="var(--c0)"/>
+            <text x="250" y="160" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Classifier</text>
+            <text x="250" y="182" text-anchor="middle" fill="var(--ink-2)" font-size="12">Content and taxonomy in,</text>
+            <text x="250" y="200" text-anchor="middle" fill="var(--ink-2)" font-size="12">labels and confidence out</text>
+
+            <!-- Decision diamond -->
+            <path d="M 250 268 L 330 320 L 250 372 L 170 320 Z" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.5"/>
+            <text x="250" y="316" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">High</text>
+            <text x="250" y="332" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">confidence?</text>
+
+            <!-- Auto-tag -->
+            <rect x="420" y="268" width="240" height="104" rx="16" fill="var(--paper)" stroke="var(--c2)" stroke-width="2"/>
+            <rect x="420" y="268" width="8" height="104" rx="2" fill="var(--c2)"/>
+            <text x="540" y="310" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Auto-tag</text>
+            <text x="540" y="332" text-anchor="middle" fill="var(--ink-2)" font-size="12">Derived, and can be rerun</text>
+
+            <!-- Unsorted -->
+            <rect x="120" y="428" width="260" height="96" rx="16" fill="var(--paper)" stroke="var(--c1)" stroke-width="2"/>
+            <rect x="120" y="428" width="8" height="96" rx="2" fill="var(--c1)"/>
+            <text x="250" y="468" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Unsorted</text>
+            <text x="250" y="490" text-anchor="middle" fill="var(--ink-2)" font-size="12">A normal outcome</text>
+
+            <!-- Curator proposes -->
+            <rect x="90" y="558" width="320" height="96" rx="16" fill="var(--paper)" stroke="var(--c1)" stroke-width="2"/>
+            <rect x="90" y="558" width="8" height="96" rx="2" fill="var(--c1)"/>
+            <text x="250" y="590" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Curator proposes</text>
+            <text x="250" y="612" text-anchor="middle" fill="var(--ink-2)" font-size="12">A new category or ontology type,</text>
+            <text x="250" y="628" text-anchor="middle" fill="var(--ink-2)" font-size="12">with evidence and examples</text>
+
+            <!-- Owner -->
+            <rect x="100" y="688" width="300" height="96" rx="28" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.5"/>
+            <circle cx="140" cy="722" r="9" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+            <path d="M 126 762 C 126 746, 154 746, 154 762" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+            <text x="270" y="724" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Owner or admin</text>
+            <text x="270" y="746" text-anchor="middle" fill="var(--ink-2)" font-size="12">Approves before it is official</text>
+
+            <!-- Taxonomy -->
+            <rect x="80" y="818" width="340" height="112" rx="16" fill="var(--paper)" stroke="var(--c0)" stroke-width="2"/>
+            <rect x="80" y="818" width="8" height="112" rx="2" fill="var(--c0)"/>
+            <text x="250" y="858" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Taxonomy and ontology schema</text>
+            <text x="250" y="882" text-anchor="middle" fill="var(--ink-2)" font-size="12">Versioned in the system of record</text>
+          </svg>
+        </div>
+      </section>
+      <section class="block" id="curator">
+        <h2>The off-hours curator</h2>
+        <p>Vault v1 runs a curator on the company inference server after hours, when that machine is mostly idle. It is a curator, not an editor of the archive. If daytime load returns, the job queue yields. It may also propose a new object or link type, or a merge of duplicate objects, for an owner to approve.</p>
+        <div class="diagram-wrap" role="img" aria-label="Off-hours curator flow: Off hours to Review and link, Connect facts, Find gaps, Private questions, Answers re-enter, and Only add.">
+          <svg viewBox="0 0 1100 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Avenir Next, system-ui, sans-serif">
+            <defs>
+              <marker id="arrow5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 1.2 L 10 5 L 0 8.8 Z" fill="currentColor"/>
+              </marker>
+            </defs>
+            <g fill="none" stroke="currentColor" stroke-width="1.6" color="var(--ink-3)" marker-end="url(#arrow5)">
+              <path d="M 198 70 H 248"/>
+              <path d="M 448 70 H 498"/>
+              <path d="M 698 70 H 748"/>
+              <path d="M 198 226 H 248"/>
+              <path d="M 498 226 H 548"/>
+            </g>
+
+            <rect x="8" y="16" width="190" height="108" rx="22" fill="var(--paper)" stroke="var(--other)" stroke-width="1.5"/>
+            <text x="103" y="60" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Off hours</text>
+            <text x="103" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="12">Idle inference server</text>
+
+            <rect x="248" y="16" width="200" height="108" rx="16" fill="var(--paper)" stroke="var(--c0)" stroke-width="2"/>
+            <rect x="248" y="16" width="8" height="108" rx="2" fill="var(--c0)"/>
+            <text x="348" y="50" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Review and link</text>
+            <text x="348" y="72" text-anchor="middle" fill="var(--ink-2)" font-size="11">Unsorted items, to people,</text>
+            <text x="348" y="88" text-anchor="middle" fill="var(--ink-2)" font-size="11">projects, and decisions</text>
+
+            <rect x="498" y="16" width="200" height="108" rx="16" fill="var(--paper)" stroke="var(--c1)" stroke-width="2"/>
+            <rect x="498" y="16" width="8" height="108" rx="2" fill="var(--c1)"/>
+            <text x="598" y="50" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Connect facts</text>
+            <text x="598" y="72" text-anchor="middle" fill="var(--ink-2)" font-size="11">Inferred, with evidence</text>
+            <text x="598" y="88" text-anchor="middle" fill="var(--ink-2)" font-size="11">and confidence</text>
+
+            <rect x="748" y="16" width="200" height="108" rx="16" fill="var(--paper)" stroke="var(--c1)" stroke-width="2"/>
+            <rect x="748" y="16" width="8" height="108" rx="2" fill="var(--c1)"/>
+            <text x="848" y="76" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Find gaps</text>
+
+            <rect x="8" y="168" width="190" height="116" rx="16" fill="var(--paper)" stroke="var(--c2)" stroke-width="2"/>
+            <rect x="8" y="168" width="8" height="116" rx="2" fill="var(--c2)"/>
+            <text x="103" y="206" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Private questions</text>
+            <text x="103" y="228" text-anchor="middle" fill="var(--ink-2)" font-size="11">Batched and rate-limited, to</text>
+            <text x="103" y="244" text-anchor="middle" fill="var(--ink-2)" font-size="11">the person who can answer</text>
+
+            <path d="M 848 124 V 146 H 103 V 168" fill="none" stroke="currentColor" stroke-width="1.6" color="var(--ink-3)" marker-end="url(#arrow5)"/>
+
+            <rect x="248" y="168" width="250" height="116" rx="16" fill="var(--paper)" stroke="var(--c2)" stroke-width="2"/>
+            <rect x="248" y="168" width="8" height="116" rx="2" fill="var(--c2)"/>
+            <text x="373" y="212" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Answers re-enter</text>
+            <text x="373" y="234" text-anchor="middle" fill="var(--ink-2)" font-size="12">Through the ingestion contract</text>
+
+            <rect x="548" y="168" width="250" height="116" rx="22" fill="var(--paper)" stroke="var(--other)" stroke-width="1.5"/>
+            <text x="673" y="206" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">Only add</text>
+            <text x="673" y="228" text-anchor="middle" fill="var(--ink-2)" font-size="12">Never delete or rewrite</text>
+            <text x="673" y="246" text-anchor="middle" fill="var(--ink-2)" font-size="12">originals; can roll back</text>
+          </svg>
+        </div>
+        <p>Inferred knowledge is not mixed in as fact, and is not shown to others until a person confirms it, or until that area's settings allow it. Restricted material is left out of inferences unless the space explicitly allows it. Next-day briefs and weekly or monthly deep work wait until real use shows they are worth building.</p>
+      </section>
+
+      <section class="block" id="roadmap">
+        <h2>Roadmap</h2>
+        <p class="caption">A direction, not a dated delivery schedule. Participation is voluntary throughout.</p>
+        <div class="timeline">
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot" style="background: var(--other)"></div><div class="tl-line" style="background: var(--other)"></div></div>
+            <div class="tl-body">
+              <div class="label">Phase 0</div>
+              <div class="heading3">Repo, tooling, threat model, and technical choices</div>
+              <div class="subtext">Language, hosting, models, and the vector store are decided here. An evaluation-set skeleton is put in place.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot" style="background: var(--c0)"></div><div class="tl-line" style="background: var(--c0)"></div></div>
+            <div class="tl-body">
+              <div class="label">Phase 1</div>
+              <div class="heading3">Envelope, knowledge schemas, and the system of record</div>
+              <div class="subtext">Append-only encrypted archive in object storage, plus a Postgres catalog derived from it.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot" style="background: var(--c0)"></div><div class="tl-line" style="background: var(--c0)"></div></div>
+            <div class="tl-body">
+              <div class="label">Phase 2</div>
+              <div class="heading3">Access contract</div>
+              <div class="subtext">People and agents bound to owners, a policy check, row-level security, sensitivity levels, and an audit log. Personal spaces are private by default.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot" style="background: var(--c0)"></div><div class="tl-line" style="background: var(--c0)"></div></div>
+            <div class="tl-body">
+              <div class="label">Phase 3</div>
+              <div class="heading3">API</div>
+              <div class="subtext">A programmatic surface over the access contract, so nothing can bypass it.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot" style="background: var(--c0)"></div><div class="tl-line" style="background: var(--c0)"></div></div>
+            <div class="tl-body">
+              <div class="label">Phase 4</div>
+              <div class="heading3">CLI and MCP server</div>
+              <div class="subtext">Lex and his agents can read and write the same way.</div>
+              <div class="label" style="color: var(--ink-2); margin-top: 8px; letter-spacing: 0.04em; text-transform: none; font-size: 13px;">Phases 1–4 already help Lex on his own, before connectors or search exist.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot" style="background: var(--c1)"></div><div class="tl-line" style="background: var(--c1)"></div></div>
+            <div class="tl-body">
+              <div class="label">Phase 5</div>
+              <div class="heading3">Ingestion pipeline and first connectors</div>
+              <div class="subtext">Manual or file import, then meeting transcripts Teams already produces. No live meeting join.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot" style="background: var(--c1)"></div><div class="tl-line" style="background: var(--c1)"></div></div>
+            <div class="tl-body">
+              <div class="label">Phase 6</div>
+              <div class="heading3">Day-one derived layers</div>
+              <div class="subtext">Keyword search, vector search, and a small SQL entity layer for ontology objects and links, with access lists on the indexes.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot" style="background: var(--c1)"></div><div class="tl-line" style="background: var(--c1)"></div></div>
+            <div class="tl-body">
+              <div class="label">Phase 7</div>
+              <div class="heading3">Classification and curator v1</div>
+              <div class="subtext">Auto-tag, review the unsorted pile, propose categories and ontology types, link items, and ask private gap questions. Off hours, on the idle inference server.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot" style="background: var(--c2)"></div><div class="tl-line" style="background: var(--c2)"></div></div>
+            <div class="tl-body">
+              <div class="label">Phase 8</div>
+              <div class="heading3">Encryption tiers, retention, and cascading deletion</div>
+              <div class="subtext">A key vault holds per-tier keys. Deletion reaches every derived copy. Legal erasure uses crypto-shredding.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot" style="background: var(--c2)"></div><div class="tl-line muted"></div></div>
+            <div class="tl-body">
+              <div class="label">Phase 9</div>
+              <div class="heading3">Hardening</div>
+              <div class="subtext">Permission-sync tests, prompt-injection tests, evaluation runs, and a rebuild-from-archive drill.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot later"></div><div class="tl-line muted"></div></div>
+            <div class="tl-body">
+              <div class="label">Later</div>
+              <div class="heading3">After the Vault</div>
+              <div class="subtext">More sources, such as a tracker, SharePoint, a wiki, or email. Sharing that colleagues and their agents can opt into.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-axis"><div class="tl-dot later"></div></div>
+            <div class="tl-body">
+              <div class="label">Later</div>
+              <div class="heading3">Operational layer, named later</div>
+              <div class="subtext">A live meeting bot, a colleague-facing assistant, and live meeting help. People may hook up their own tools instead and never use this layer.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <p class="footnote">Drawn from the TribalVault design record on main. This is not a running product yet. This file is a self-contained export of the visual overview, meant to be opened in a browser from the repository or SharePoint. GitHub will show the source rather than render the page.</p>
+  </div>
+
+  <button class="back-top" id="back-to-top" type="button">Back to top</button>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.getElementById("theme-toggle");
+      var back = document.getElementById("back-to-top");
+      var stored = null;
+      try { stored = localStorage.getItem("tv-theme"); } catch (e) {}
+      var theme = stored || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+      function apply(next) {
+        theme = next;
+        root.setAttribute("data-theme", next);
+        toggle.textContent = next === "dark" ? "Light mode" : "Dark mode";
+        try { localStorage.setItem("tv-theme", next); } catch (e) {}
+      }
+      apply(theme);
+      toggle.addEventListener("click", function () {
+        apply(theme === "dark" ? "light" : "dark");
+      });
+
+      function onScroll() {
+        if (window.scrollY > 400) back.classList.add("visible");
+        else back.classList.remove("visible");
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+      back.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      var links = Array.prototype.slice.call(document.querySelectorAll(".toc-list a"));
+      var sections = links.map(function (a) {
+        return document.querySelector(a.getAttribute("href"));
+      }).filter(Boolean);
+
+      if ("IntersectionObserver" in window && sections.length) {
+        var current = links[0];
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var id = entry.target.id;
+            links.forEach(function (a) {
+              if (a.getAttribute("href") === "#" + id) {
+                if (current) current.classList.remove("active");
+                a.classList.add("active");
+                current = a;
+              }
+            });
+          });
+        }, { rootMargin: "-20% 0px -65% 0px", threshold: 0.1 });
+        sections.forEach(function (sec) { io.observe(sec); });
+      }
+    })();
+  </script>
+</body>
+</html>
